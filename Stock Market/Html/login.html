@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In - StockVault</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="style.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#6366f1',
+                        dark: { 900: '#0a0e1a', 800: '#0f1629', 700: '#151d36', 600: '#1a2340' },
+                        gain: '#10b981',
+                        loss: '#ef4444',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-dark-900 text-white min-h-screen flex items-center justify-center p-4">
+
+    <div class="w-full max-w-md">
+        <!-- Logo -->
+        <a href="index.html" class="flex items-center justify-center gap-2 mb-8">
+            <div class="w-10 h-10 bg-gradient-to-br from-primary to-purple-500 rounded-lg flex items-center justify-center">
+                <i data-lucide="trending-up" class="w-6 h-6 text-white"></i>
+            </div>
+            <span class="text-2xl font-bold bg-gradient-to-r from-primary to-purple-400 bg-clip-text text-transparent">StockVault</span>
+        </a>
+
+        <!-- Login Card -->
+        <div class="bg-dark-800 border border-white/5 rounded-2xl p-6 sm:p-8">
+            <div class="text-center mb-8">
+                <h1 class="text-2xl font-bold mb-2">Welcome Back</h1>
+                <p class="text-gray-400">Sign in to access your portfolio</p>
+            </div>
+
+            <form id="loginForm" class="space-y-5">
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-1.5">Email Address</label>
+                    <div class="relative">
+                        <i data-lucide="mail" class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500"></i>
+                        <input type="email" name="email" required placeholder="you@example.com"
+                            class="w-full bg-dark-700 border border-white/10 rounded-xl pl-11 pr-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/50 transition">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-1.5">Password</label>
+                    <div class="relative">
+                        <i data-lucide="lock" class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500"></i>
+                        <input type="password" name="password" required placeholder="••••••••" id="passwordInput"
+                            class="w-full bg-dark-700 border border-white/10 rounded-xl pl-11 pr-11 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/50 transition">
+                        <button type="button" id="togglePassword" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-300">
+                            <i data-lucide="eye" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between">
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" name="remember" class="w-4 h-4 rounded bg-dark-700 border-white/10 text-primary focus:ring-primary/50">
+                        <span class="text-sm text-gray-400">Remember me</span>
+                    </label>
+                    <a href="#" class="text-sm text-primary hover:text-primary/80 transition">Forgot password?</a>
+                </div>
+                <div id="loginError" class="hidden bg-loss/10 border border-loss/30 text-loss rounded-xl px-4 py-3 text-sm"></div>
+                <div id="loginSuccess" class="hidden bg-gain/10 border border-gain/30 text-gain rounded-xl px-4 py-3 text-sm"></div>
+                <button type="submit" class="w-full bg-gradient-to-r from-primary to-purple-500 hover:from-primary/90 hover:to-purple-500/90 text-white py-3 rounded-xl font-semibold transition hover:shadow-lg hover:shadow-primary/25 flex items-center justify-center gap-2">
+                    <i data-lucide="log-in" class="w-5 h-5"></i>
+                    Sign In
+                </button>
+            </form>
+
+            <div class="mt-6 relative">
+                <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-white/5"></div></div>
+                <div class="relative flex justify-center"><span class="bg-dark-800 px-4 text-sm text-gray-500">or continue with</span></div>
+            </div>
+
+            <div class="mt-6 grid grid-cols-2 gap-3">
+                <button class="flex items-center justify-center gap-2 bg-dark-700 border border-white/10 rounded-xl py-2.5 text-sm font-medium hover:bg-dark-600 transition">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+                    Google
+                </button>
+                <button class="flex items-center justify-center gap-2 bg-dark-700 border border-white/10 rounded-xl py-2.5 text-sm font-medium hover:bg-dark-600 transition">
+                    <i data-lucide="github" class="w-5 h-5"></i>
+                    GitHub
+                </button>
+            </div>
+
+            <p class="text-center text-gray-400 text-sm mt-6">
+                Don't have an account? <a href="register.html" class="text-primary hover:text-primary/80 font-medium transition">Create one</a>
+            </p>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+
+            const toggleBtn = document.getElementById('togglePassword');
+            const passInput = document.getElementById('passwordInput');
+            toggleBtn.addEventListener('click', () => {
+                const type = passInput.type === 'password' ? 'text' : 'password';
+                passInput.type = type;
+            });
+
+            document.getElementById('loginForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const formData = new FormData(e.target);
+                const data = Object.fromEntries(formData);
+                const errEl = document.getElementById('loginError');
+                const sucEl = document.getElementById('loginSuccess');
+                errEl.classList.add('hidden');
+                sucEl.classList.add('hidden');
+
+                try {
+                    // Try PHP backend first
+                    const res = await fetch('php/login.php', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(data)
+                    });
+                    const result = await res.json();
+                    if (result.success) {
+                        localStorage.setItem('stockvault_user', JSON.stringify(result.user));
+                        sucEl.textContent = 'Login successful! Redirecting...';
+                        sucEl.classList.remove('hidden');
+                        setTimeout(() => window.location.href = 'dashboard.html', 1500);
+                    } else {
+                        errEl.textContent = result.message || 'Invalid credentials';
+                        errEl.classList.remove('hidden');
+                    }
+                } catch {
+                    // Fallback: client-side demo login
+                    const users = JSON.parse(localStorage.getItem('stockvault_users') || '[]');
+                    const user = users.find(u => u.email === data.email && u.password === data.password);
+                    if (user) {
+                        localStorage.setItem('stockvault_user', JSON.stringify(user));
+                        sucEl.textContent = 'Login successful! Redirecting...';
+                        sucEl.classList.remove('hidden');
+                        setTimeout(() => window.location.href = 'dashboard.html', 1500);
+                    } else {
+                        errEl.textContent = 'Invalid email or password. Please try again.';
+                        errEl.classList.remove('hidden');
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account - StockVault</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="style.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#6366f1',
+                        dark: { 900: '#0a0e1a', 800: '#0f1629', 700: '#151d36', 600: '#1a2340' },
+                        gain: '#10b981',
+                        loss: '#ef4444',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-dark-900 text-white min-h-screen flex items-center justify-center p-4">
+
+    <div class="w-full max-w-md">
+        <!-- Logo -->
+        <a href="index.html" class="flex items-center justify-center gap-2 mb-8">
+            <div class="w-10 h-10 bg-gradient-to-br from-primary to-purple-500 rounded-lg flex items-center justify-center">
+                <i data-lucide="trending-up" class="w-6 h-6 text-white"></i>
+            </div>
+            <span class="text-2xl font-bold bg-gradient-to-r from-primary to-purple-400 bg-clip-text text-transparent">StockVault</span>
+        </a>
+
+        <!-- Register Card -->
+        <div class="bg-dark-800 border border-white/5 rounded-2xl p-6 sm:p-8">
+            <div class="text-center mb-8">
+                <h1 class="text-2xl font-bold mb-2">Create Account</h1>
+                <p class="text-gray-400">Start your investment journey today</p>
+            </div>
+
+            <form id="registerForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-1.5">Full Name</label>
+                    <div class="relative">
+                        <i data-lucide="user" class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500"></i>
+                        <input type="text" name="name" required placeholder="John Doe"
+                            class="w-full bg-dark-700 border border-white/10 rounded-xl pl-11 pr-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/50 transition">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-1.5">Email Address</label>
+                    <div class="relative">
+                        <i data-lucide="mail" class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500"></i>
+                        <input type="email" name="email" required placeholder="you@example.com"
+                            class="w-full bg-dark-700 border border-white/10 rounded-xl pl-11 pr-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/50 transition">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-1.5">Password</label>
+                    <div class="relative">
+                        <i data-lucide="lock" class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500"></i>
+                        <input type="password" name="password" required placeholder="Min 8 characters" id="regPassword" minlength="8"
+                            class="w-full bg-dark-700 border border-white/10 rounded-xl pl-11 pr-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/50 transition">
+                    </div>
+                    <div class="mt-2 space-y-1" id="passwordStrength">
+                        <div class="flex gap-1">
+                            <div class="h-1 flex-1 rounded-full bg-white/10" id="str1"></div>
+                            <div class="h-1 flex-1 rounded-full bg-white/10" id="str2"></div>
+                            <div class="h-1 flex-1 rounded-full bg-white/10" id="str3"></div>
+                            <div class="h-1 flex-1 rounded-full bg-white/10" id="str4"></div>
+                        </div>
+                        <p class="text-xs text-gray-500" id="strText">Enter a password</p>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-1.5">Confirm Password</label>
+                    <div class="relative">
+                        <i data-lucide="lock" class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500"></i>
+                        <input type="password" name="confirmPassword" required placeholder="••••••••" id="confirmPassword"
+                            class="w-full bg-dark-700 border border-white/10 rounded-xl pl-11 pr-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/50 transition">
+                    </div>
+                </div>
+                <label class="flex items-start gap-2 cursor-pointer">
+                    <input type="checkbox" name="terms" required class="w-4 h-4 mt-0.5 rounded bg-dark-700 border-white/10 text-primary focus:ring-primary/50">
+                    <span class="text-sm text-gray-400">I agree to the <a href="#" class="text-primary hover:underline">Terms of Service</a> and <a href="#" class="text-primary hover:underline">Privacy Policy</a></span>
+                </label>
+                <div id="regError" class="hidden bg-loss/10 border border-loss/30 text-loss rounded-xl px-4 py-3 text-sm"></div>
+                <div id="regSuccess" class="hidden bg-gain/10 border border-gain/30 text-gain rounded-xl px-4 py-3 text-sm"></div>
+                <button type="submit" class="w-full bg-gradient-to-r from-primary to-purple-500 hover:from-primary/90 hover:to-purple-500/90 text-white py-3 rounded-xl font-semibold transition hover:shadow-lg hover:shadow-primary/25 flex items-center justify-center gap-2">
+                    <i data-lucide="user-plus" class="w-5 h-5"></i>
+                    Create Account
+                </button>
+            </form>
+
+            <p class="text-center text-gray-400 text-sm mt-6">
+                Already have an account? <a href="login.html" class="text-primary hover:text-primary/80 font-medium transition">Sign in</a>
+            </p>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+
+            const passInput = document.getElementById('regPassword');
+            const confirmInput = document.getElementById('confirmPassword');
+
+            passInput.addEventListener('input', () => {
+                const val = passInput.value;
+                let strength = 0;
+                if (val.length >= 8) strength++;
+                if (/[A-Z]/.test(val)) strength++;
+                if (/[0-9]/.test(val)) strength++;
+                if (/[^A-Za-z0-9]/.test(val)) strength++;
+
+                const colors = ['bg-loss', 'bg-orange-500', 'bg-yellow-500', 'bg-gain'];
+                const texts = ['Weak', 'Fair', 'Good', 'Strong'];
+                const textColors = ['text-loss', 'text-orange-500', 'text-yellow-500', 'text-gain'];
+
+                for (let i = 1; i <= 4; i++) {
+                    const bar = document.getElementById('str' + i);
+                    bar.className = 'h-1 flex-1 rounded-full ' + (i <= strength ? colors[strength - 1] : 'bg-white/10');
+                }
+                const strText = document.getElementById('strText');
+                if (val.length === 0) {
+                    strText.textContent = 'Enter a password';
+                    strText.className = 'text-xs text-gray-500';
+                } else {
+                    strText.textContent = texts[strength - 1] || 'Too weak';
+                    strText.className = 'text-xs ' + (textColors[strength - 1] || 'text-loss');
+                }
+            });
+
+            document.getElementById('registerForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const formData = new FormData(e.target);
+                const data = Object.fromEntries(formData);
+                const errEl = document.getElementById('regError');
+                const sucEl = document.getElementById('regSuccess');
+                errEl.classList.add('hidden');
+                sucEl.classList.add('hidden');
+
+                if (data.password !== data.confirmPassword) {
+                    errEl.textContent = 'Passwords do not match.';
+                    errEl.classList.remove('hidden');
+                    return;
+                }
+
+                try {
+                    const res = await fetch('php/register.php', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(data)
+                    });
+                    const result = await res.json();
+                    if (result.success) {
+                        sucEl.textContent = 'Account created! Redirecting to login...';
+                        sucEl.classList.remove('hidden');
+                        setTimeout(() => window.location.href = 'login.html', 2000);
+                    } else {
+                        errEl.textContent = result.message || 'Registration failed';
+                        errEl.classList.remove('hidden');
+                    }
+                } catch {
+                    // Fallback: client-side demo registration
+                    const users = JSON.parse(localStorage.getItem('stockvault_users') || '[]');
+                    if (users.find(u => u.email === data.email)) {
+                        errEl.textContent = 'Email already registered.';
+                        errEl.classList.remove('hidden');
+                        return;
+                    }
+                    const newUser = { id: Date.now(), name: data.name, email: data.email, password: data.password, createdAt: new Date().toISOString() };
+                    users.push(newUser);
+                    localStorage.setItem('stockvault_users', JSON.stringify(users));
+                    sucEl.textContent = 'Account created successfully! Redirecting to login...';
+                    sucEl.classList.remove('hidden');
+                    setTimeout(() => window.location.href = 'login.html', 2000);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

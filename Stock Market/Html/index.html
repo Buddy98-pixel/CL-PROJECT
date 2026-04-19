@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StockVault - Real-Time Market Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#6366f1',
+                        dark: { 900: '#0a0e1a', 800: '#0f1629', 700: '#151d36', 600: '#1a2340' },
+                        gain: '#10b981',
+                        loss: '#ef4444',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-dark-900 text-white min-h-screen">
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 bg-dark-800/80 backdrop-blur-xl border-b border-white/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <a href="index.html" class="flex items-center gap-2">
+                    <div class="w-8 h-8 bg-gradient-to-br from-primary to-purple-500 rounded-lg flex items-center justify-center">
+                        <i data-lucide="trending-up" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <span class="text-xl font-bold bg-gradient-to-r from-primary to-purple-400 bg-clip-text text-transparent">StockVault</span>
+                </a>
+                <div class="hidden md:flex items-center gap-8">
+                    <a href="index.html" class="text-white font-medium">Markets</a>
+                    <a href="stocks.html" class="text-gray-400 hover:text-white transition">Stocks</a>
+                    <a href="dashboard.html" class="text-gray-400 hover:text-white transition">Portfolio</a>
+                </div>
+                <div class="flex items-center gap-3">
+                    <a href="login.html" class="hidden sm:block text-gray-300 hover:text-white transition px-4 py-2">Sign In</a>
+                    <a href="register.html" class="bg-primary hover:bg-primary/90 text-white px-5 py-2 rounded-lg font-medium transition hover:shadow-lg hover:shadow-primary/25">Get Started</a>
+                    <button id="mobileMenuBtn" class="md:hidden text-gray-400 hover:text-white">
+                        <i data-lucide="menu" class="w-6 h-6"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobileMenu" class="hidden md:hidden bg-dark-800 border-t border-white/5 px-4 py-4 space-y-3">
+            <a href="index.html" class="block text-white font-medium py-2">Markets</a>
+            <a href="stocks.html" class="block text-gray-400 hover:text-white py-2">Stocks</a>
+            <a href="dashboard.html" class="block text-gray-400 hover:text-white py-2">Portfolio</a>
+            <a href="login.html" class="block text-gray-300 py-2">Sign In</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="pt-24 pb-16 relative overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-b from-primary/5 via-transparent to-transparent"></div>
+        <div class="absolute top-20 left-1/4 w-96 h-96 bg-primary/10 rounded-full blur-3xl"></div>
+        <div class="absolute top-40 right-1/4 w-72 h-72 bg-purple-500/10 rounded-full blur-3xl"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+            <div class="text-center max-w-4xl mx-auto">
+                <div class="inline-flex items-center gap-2 bg-primary/10 border border-primary/20 rounded-full px-4 py-1.5 mb-6">
+                    <span class="w-2 h-2 bg-gain rounded-full animate-pulse"></span>
+                    <span class="text-primary text-sm font-medium">Markets are open</span>
+                </div>
+                <h1 class="text-4xl sm:text-5xl lg:text-7xl font-bold mb-6 leading-tight">
+                    Track Markets with
+                    <span class="bg-gradient-to-r from-primary via-purple-400 to-pink-400 bg-clip-text text-transparent">Precision</span>
+                </h1>
+                <p class="text-lg sm:text-xl text-gray-400 mb-10 max-w-2xl mx-auto">
+                    Real-time stock data, advanced charts, and portfolio tracking — all in one powerful platform built for smart investors.
+                </p>
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                    <a href="register.html" class="w-full sm:w-auto bg-gradient-to-r from-primary to-purple-500 hover:from-primary/90 hover:to-purple-500/90 text-white px-8 py-3.5 rounded-xl font-semibold text-lg transition hover:shadow-lg hover:shadow-primary/25 flex items-center justify-center gap-2">
+                        Start Trading Free
+                        <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                    </a>
+                    <a href="stocks.html" class="w-full sm:w-auto border border-white/10 hover:border-white/20 text-white px-8 py-3.5 rounded-xl font-semibold text-lg transition flex items-center justify-center gap-2 hover:bg-white/5">
+                        <i data-lucide="play-circle" class="w-5 h-5"></i>
+                        Explore Stocks
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Market Indices -->
+    <section class="py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="indicesGrid">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Market Chart -->
+    <section class="py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="bg-dark-800 border border-white/5 rounded-2xl p-4 sm:p-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-6 gap-4">
+                    <div>
+                        <h2 class="text-xl font-bold">Market Overview</h2>
+                        <p class="text-gray-400 text-sm">S&P 500 Index Performance</p>
+                    </div>
+                    <div class="flex gap-2" id="chartTimeRange">
+                        <button data-range="1D" class="px-3 py-1 rounded-lg text-sm font-medium bg-primary/10 text-primary">1D</button>
+                        <button data-range="1W" class="px-3 py-1 rounded-lg text-sm font-medium text-gray-400 hover:bg-white/5">1W</button>
+                        <button data-range="1M" class="px-3 py-1 rounded-lg text-sm font-medium text-gray-400 hover:bg-white/5">1M</button>
+                        <button data-range="3M" class="px-3 py-1 rounded-lg text-sm font-medium text-gray-400 hover:bg-white/5">3M</button>
+                        <button data-range="1Y" class="px-3 py-1 rounded-lg text-sm font-medium text-gray-400 hover:bg-white/5">1Y</button>
+                    </div>
+                </div>
+                <div class="h-64 sm:h-80">
+                    <canvas id="marketChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Trending Stocks -->
+    <section class="py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between mb-8">
+                <div>
+                    <h2 class="text-2xl font-bold">Trending Stocks</h2>
+                    <p class="text-gray-400 mt-1">Most active stocks today</p>
+                </div>
+                <a href="stocks.html" class="text-primary hover:text-primary/80 font-medium flex items-center gap-1 transition">
+                    View All <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </a>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" id="trendingGrid">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Features -->
+    <section class="py-16 relative">
+        <div class="absolute inset-0 bg-gradient-to-b from-transparent via-primary/3 to-transparent"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold mb-4">Why Choose StockVault?</h2>
+                <p class="text-gray-400 max-w-xl mx-auto">Everything you need to make informed investment decisions</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-dark-800 border border-white/5 rounded-2xl p-6 hover:border-primary/30 transition group">
+                    <div class="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center mb-4 group-hover:bg-primary/20 transition">
+                        <i data-lucide="bar-chart-3" class="w-6 h-6 text-primary"></i>
+                    </div>
+                    <h3 class="text-lg font-bold mb-2">Real-Time Data</h3>
+                    <p class="text-gray-400 text-sm">Live market data with sub-second updates. Never miss a price movement again.</p>
+                </div>
+                <div class="bg-dark-800 border border-white/5 rounded-2xl p-6 hover:border-primary/30 transition group">
+                    <div class="w-12 h-12 bg-purple-500/10 rounded-xl flex items-center justify-center mb-4 group-hover:bg-purple-500/20 transition">
+                        <i data-lucide="shield-check" class="w-6 h-6 text-purple-400"></i>
+                    </div>
+                    <h3 class="text-lg font-bold mb-2">Secure Platform</h3>
+                    <p class="text-gray-400 text-sm">Bank-level encryption and security protocols to protect your data and investments.</p>
+                </div>
+                <div class="bg-dark-800 border border-white/5 rounded-2xl p-6 hover:border-primary/30 transition group">
+                    <div class="w-12 h-12 bg-emerald-500/10 rounded-xl flex items-center justify-center mb-4 group-hover:bg-emerald-500/20 transition">
+                        <i data-lucide="wallet" class="w-6 h-6 text-emerald-400"></i>
+                    </div>
+                    <h3 class="text-lg font-bold mb-2">Smart Portfolio</h3>
+                    <p class="text-gray-400 text-sm">Track your investments, analyze performance, and get AI-powered insights.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="bg-gradient-to-r from-primary/20 to-purple-500/20 border border-primary/20 rounded-3xl p-8 sm:p-12 text-center relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-64 h-64 bg-primary/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
+                <div class="relative">
+                    <h2 class="text-3xl sm:text-4xl font-bold mb-4">Ready to Start Investing?</h2>
+                    <p class="text-gray-300 mb-8 max-w-lg mx-auto">Join thousands of investors who trust StockVault for their market research and portfolio management.</p>
+                    <a href="register.html" class="inline-flex items-center gap-2 bg-white text-dark-900 px-8 py-3.5 rounded-xl font-semibold text-lg hover:bg-gray-100 transition">
+                        Create Free Account
+                        <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/5 py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8 mb-8">
+                <div class="col-span-2 md:col-span-1">
+                    <div class="flex items-center gap-2 mb-4">
+                        <div class="w-8 h-8 bg-gradient-to-br from-primary to-purple-500 rounded-lg flex items-center justify-center">
+                            <i data-lucide="trending-up" class="w-5 h-5 text-white"></i>
+                        </div>
+                        <span class="text-lg font-bold">StockVault</span>
+                    </div>
+                    <p class="text-gray-400 text-sm">Your trusted partner in stock market tracking and analysis.</p>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-3">Product</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="stocks.html" class="hover:text-white transition">Stocks</a></li>
+                        <li><a href="dashboard.html" class="hover:text-white transition">Portfolio</a></li>
+                        <li><a href="#" class="hover:text-white transition">Watchlist</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-3">Company</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="#" class="hover:text-white transition">About</a></li>
+                        <li><a href="#" class="hover:text-white transition">Careers</a></li>
+                        <li><a href="#" class="hover:text-white transition">Contact</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-3">Legal</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="#" class="hover:text-white transition">Privacy</a></li>
+                        <li><a href="#" class="hover:text-white transition">Terms</a></li>
+                        <li><a href="#" class="hover:text-white transition">Disclaimer</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-white/5 pt-8 text-center text-gray-500 text-sm">
+                <p>&copy; 2025 StockVault. All rights reserved. Not financial advice.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            initMobileMenu();
+            renderIndices();
+            renderMarketChart();
+            renderTrendingStocks();
+            initChartRangeButtons();
+        });
+    </script>
+</body>
+</html>

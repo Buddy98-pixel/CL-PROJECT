@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stocks - StockVault</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="style.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#6366f1',
+                        dark: { 900: '#0a0e1a', 800: '#0f1629', 700: '#151d36', 600: '#1a2340' },
+                        gain: '#10b981',
+                        loss: '#ef4444',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-dark-900 text-white min-h-screen">
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 bg-dark-800/80 backdrop-blur-xl border-b border-white/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <a href="index.html" class="flex items-center gap-2">
+                    <div class="w-8 h-8 bg-gradient-to-br from-primary to-purple-500 rounded-lg flex items-center justify-center">
+                        <i data-lucide="trending-up" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <span class="text-xl font-bold bg-gradient-to-r from-primary to-purple-400 bg-clip-text text-transparent">StockVault</span>
+                </a>
+                <div class="hidden md:flex items-center gap-8">
+                    <a href="index.html" class="text-gray-400 hover:text-white transition">Markets</a>
+                    <a href="stocks.html" class="text-white font-medium">Stocks</a>
+                    <a href="dashboard.html" class="text-gray-400 hover:text-white transition">Portfolio</a>
+                </div>
+                <div class="flex items-center gap-3">
+                    <a href="login.html" class="hidden sm:block text-gray-300 hover:text-white transition px-4 py-2">Sign In</a>
+                    <a href="register.html" class="bg-primary hover:bg-primary/90 text-white px-5 py-2 rounded-lg font-medium transition">Get Started</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="pt-20 pb-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+            <!-- Header -->
+            <div class="mb-8">
+                <h1 class="text-2xl sm:text-3xl font-bold mb-2">Browse Stocks</h1>
+                <p class="text-gray-400">Explore and discover investment opportunities</p>
+            </div>
+
+            <!-- Search & Filters -->
+            <div class="flex flex-col sm:flex-row gap-4 mb-6">
+                <div class="relative flex-1">
+                    <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500"></i>
+                    <input type="text" id="stockSearch" placeholder="Search by name or symbol..."
+                        class="w-full bg-dark-800 border border-white/10 rounded-xl pl-11 pr-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/50 transition">
+                </div>
+                <select id="sectorFilter" class="bg-dark-800 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-primary/50 appearance-none cursor-pointer min-w-[160px]">
+                    <option value="">All Sectors</option>
+                    <option value="Technology">Technology</option>
+                    <option value="Healthcare">Healthcare</option>
+                    <option value="Finance">Finance</option>
+                    <option value="Energy">Energy</option>
+                    <option value="Consumer">Consumer</option>
+                </select>
+            </div>
+
+            <!-- Tabs -->
+            <div class="flex gap-1 mb-6 bg-dark-800 rounded-xl p-1 max-w-md" id="stockTabs">
+                <button data-tab="all" class="flex-1 py-2 rounded-lg text-sm font-medium bg-primary/10 text-primary transition">All Stocks</button>
+                <button data-tab="gainers" class="flex-1 py-2 rounded-lg text-sm font-medium text-gray-400 hover:text-white transition">Gainers</button>
+                <button data-tab="losers" class="flex-1 py-2 rounded-lg text-sm font-medium text-gray-400 hover:text-white transition">Losers</button>
+            </div>
+
+            <!-- Stock Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" id="stockGrid"></div>
+
+            <!-- Load More -->
+            <div class="text-center mt-8">
+                <button id="loadMoreBtn" class="border border-white/10 hover:border-white/20 text-gray-300 hover:text-white px-8 py-2.5 rounded-xl font-medium transition hover:bg-white/5">
+                    Load More Stocks
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+    <script>
+        let currentTab = 'all';
+        let displayCount = 12;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            renderStockGrid();
+            initSearch();
+            initTabs();
+            document.getElementById('loadMoreBtn').addEventListener('click', () => {
+                displayCount += 6;
+                renderStockGrid();
+            });
+        });
+
+        function initSearch() {
+            document.getElementById('stockSearch').addEventListener('input', renderStockGrid);
+            document.getElementById('sectorFilter').addEventListener('change', renderStockGrid);
+        }
+
+        function initTabs() {
+            document.querySelectorAll('#stockTabs button').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    currentTab = btn.dataset.tab;
+                    document.querySelectorAll('#stockTabs button').forEach(b => {
+                        b.className = 'flex-1 py-2 rounded-lg text-sm font-medium text-gray-400 hover:text-white transition';
+                    });
+                    btn.className = 'flex-1 py-2 rounded-lg text-sm font-medium bg-primary/10 text-primary transition';
+                    renderStockGrid();
+                });
+            });
+        }
+
+        function renderStockGrid() {
+            const search = document.getElementById('stockSearch').value.toLowerCase();
+            const sector = document.getElementById('sectorFilter').value;
+            let stocks = getAllStocks();
+
+            if (search) {
+                stocks = stocks.filter(s => s.symbol.toLowerCase().includes(search) || s.name.toLowerCase().includes(search));
+            }
+            if (sector) {
+                stocks = stocks.filter(s => s.sector === sector);
+            }
+            if (currentTab === 'gainers') {
+                stocks = stocks.filter(s => s.change >= 0).sort((a, b) => b.change - a.change);
+            } else if (currentTab === 'losers') {
+                stocks = stocks.filter(s => s.change < 0).sort((a, b) => a.change - b.change);
+            }
+
+            const visible = stocks.slice(0, displayCount);
+            const grid = document.getElementById('stockGrid');
+            grid.innerHTML = visible.map(s => {
+                const isGain = s.change >= 0;
+                const changeColor = isGain ? 'text-gain' : 'text-loss';
+                const changeBg = isGain ? 'bg-gain/10' : 'bg-loss/10';
+                const arrow = isGain ? '▲' : '▼';
+                return `
+                    <a href="stock-detail.html?symbol=${s.symbol}" class="bg-dark-800 border border-white/5 rounded-2xl p-5 hover:border-primary/20 transition group block">
+                        <div class="flex items-start justify-between mb-3">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 bg-dark-600 rounded-xl flex items-center justify-center font-bold text-sm text-gray-300 group-hover:bg-primary/10 group-hover:text-primary transition">
+                                    ${s.symbol.slice(0,2)}
+                                </div>
+                                <div>
+                                    <div class="font-semibold group-hover:text-primary transition">${s.symbol}</div>
+                                    <div class="text-gray-400 text-xs">${s.name}</div>
+                                </div>
+                            </div>
+                            <span class="${changeBg} ${changeColor} text-xs font-medium px-2 py-1 rounded-lg">${arrow} ${Math.abs(s.change).toFixed(2)}%</span>
+                        </div>
+                        <div class="flex items-end justify-between">
+                            <div>
+                                <div class="text-xl font-bold">$${s.price.toFixed(2)}</div>
+                                <div class="text-gray-500 text-xs">${s.sector}</div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-gray-400 text-xs">Vol: ${(s.volume / 1000000).toFixed(1)}M</div>
+                                <div class="text-gray-400 text-xs">MCap: ${(s.marketCap / 1000000000).toFixed(0)}B</div>
+                            </div>
+                        </div>
+                    </a>
+                `;
+            }).join('');
+
+            document.getElementById('loadMoreBtn').style.display = visible.length < stocks.length ? 'inline-block' : 'none';
+            if (visible.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full text-center py-12">
+                        <i data-lucide="search-x" class="w-12 h-12 text-gray-600 mx-auto mb-4"></i>
+                        <p class="text-gray-400">No stocks found matching your criteria</p>
+                    </div>
+                `;
+                lucide.createIcons();
+            }
+        }
+
+        function getAllStocks() {
+            return [
+                { symbol: 'AAPL', name: 'Apple Inc.', price: 178.50, change: 1.82, volume: 54200000, marketCap: 2800000000000, sector: 'Technology' },
+                { symbol: 'MSFT', name: 'Microsoft Corp.', price: 342.15, change: 2.45, volume: 23400000, marketCap: 2540000000000, sector: 'Technology' },
+                { symbol: 'GOOGL', name: 'Alphabet Inc.', price: 132.40, change: -0.87, volume: 28700000, marketCap: 1650000000000, sector: 'Technology' },
+                { symbol: 'AMZN', name: 'Amazon.com Inc.', price: 148.60, change: 1.23, volume: 45600000, marketCap: 1530000000000, sector: 'Consumer' },
+                { symbol: 'NVDA', name: 'NVIDIA Corp.', price: 520.80, change: 4.56, volume: 41200000, marketCap: 1280000000000, sector: 'Technology' },
+                { symbol: 'TSLA', name: 'Tesla Inc.', price: 218.30, change: -2.34, volume: 89300000, marketCap: 692000000000, sector: 'Consumer' },
+                { symbol: 'META', name: 'Meta Platforms', price: 375.20, change: 2.45, volume: 18900000, marketCap: 962000000000, sector: 'Technology' },
+                { symbol: 'JPM', name: 'JPMorgan Chase', price: 168.40, change: 0.92, volume: 9800000, marketCap: 488000000000, sector: 'Finance' },
+                { symbol: 'V', name: 'Visa Inc.', price: 262.50, change: 0.65, volume: 7200000, marketCap: 535000000000, sector: 'Finance' },
+                { symbol: 'JNJ', name: 'Johnson & Johnson', price: 158.20, change: -1.15, volume: 6500000, marketCap: 381000000000, sector: 'Healthcare' },
+                { symbol: 'UNH', name: 'UnitedHealth Group', price: 528.70, change: 1.78, volume: 3400000, marketCap: 489000000000, sector: 'Healthcare' },
+                { symbol: 'XOM', name: 'Exxon Mobil Corp.', price: 105.30, change: -0.54, volume: 14500000, marketCap: 428000000000, sector: 'Energy' },
+                { symbol: 'PG', name: 'Procter & Gamble', price: 162.80, change: 0.32, volume: 5800000, marketCap: 383000000000, sector: 'Consumer' },
+                { symbol: 'MA', name: 'Mastercard Inc.', price: 398.50, change: 1.12, volume: 3100000, marketCap: 374000000000, sector: 'Finance' },
+                { symbol: 'HD', name: 'Home Depot Inc.', price: 342.10, change: -0.89, volume: 4200000, marketCap: 345000000000, sector: 'Consumer' },
+                { symbol: 'CVX', name: 'Chevron Corp.', price: 152.60, change: 1.45, volume: 8900000, marketCap: 291000000000, sector: 'Energy' },
+                { symbol: 'PFE', name: 'Pfizer Inc.', price: 28.40, change: -2.87, volume: 32400000, marketCap: 160000000000, sector: 'Healthcare' },
+                { symbol: 'BAC', name: 'Bank of America', price: 33.80, change: 1.93, volume: 38700000, marketCap: 266000000000, sector: 'Finance' },
+                { symbol: 'AMD', name: 'AMD Inc.', price: 142.80, change: -1.32, volume: 52300000, marketCap: 230000000000, sector: 'Technology' },
+                { symbol: 'NFLX', name: 'Netflix Inc.', price: 448.50, change: 5.10, volume: 6800000, marketCap: 198000000000, sector: 'Technology' },
+                { symbol: 'CRM', name: 'Salesforce Inc.', price: 265.30, change: 1.80, volume: 5400000, marketCap: 257000000000, sector: 'Technology' },
+                { symbol: 'COP', name: 'ConocoPhillips', price: 118.40, change: 2.10, volume: 6200000, marketCap: 139000000000, sector: 'Energy' },
+                { symbol: 'MRK', name: 'Merck & Co.', price: 108.50, change: 0.76, volume: 8100000, marketCap: 274000000000, sector: 'Healthcare' },
+                { symbol: 'ABT', name: 'Abbott Labs', price: 112.30, change: -0.45, volume: 4700000, marketCap: 195000000000, sector: 'Healthcare' },
+            ];
+        }
+    </script>
+</body>
+</html>

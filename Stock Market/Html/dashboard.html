@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - StockVault</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#6366f1',
+                        dark: { 900: '#0a0e1a', 800: '#0f1629', 700: '#151d36', 600: '#1a2340' },
+                        gain: '#10b981',
+                        loss: '#ef4444',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-dark-900 text-white min-h-screen">
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 bg-dark-800/80 backdrop-blur-xl border-b border-white/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <a href="index.html" class="flex items-center gap-2">
+                    <div class="w-8 h-8 bg-gradient-to-br from-primary to-purple-500 rounded-lg flex items-center justify-center">
+                        <i data-lucide="trending-up" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <span class="text-xl font-bold bg-gradient-to-r from-primary to-purple-400 bg-clip-text text-transparent">StockVault</span>
+                </a>
+                <div class="hidden md:flex items-center gap-8">
+                    <a href="index.html" class="text-gray-400 hover:text-white transition">Markets</a>
+                    <a href="stocks.html" class="text-gray-400 hover:text-white transition">Stocks</a>
+                    <a href="dashboard.html" class="text-white font-medium">Portfolio</a>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div class="hidden sm:flex items-center gap-2 bg-dark-700 rounded-lg px-3 py-1.5">
+                        <i data-lucide="search" class="w-4 h-4 text-gray-500"></i>
+                        <input type="text" placeholder="Search stocks..." class="bg-transparent text-sm text-white placeholder-gray-500 focus:outline-none w-32 lg:w-48">
+                    </div>
+                    <div class="relative" id="userMenuContainer">
+                        <button id="userMenuBtn" class="flex items-center gap-2 hover:bg-white/5 rounded-lg px-2 py-1.5 transition">
+                            <div class="w-8 h-8 bg-gradient-to-br from-primary to-purple-500 rounded-full flex items-center justify-center text-sm font-bold" id="userAvatar">U</div>
+                            <span class="hidden sm:block text-sm font-medium" id="userName">User</span>
+                            <i data-lucide="chevron-down" class="w-4 h-4 text-gray-400"></i>
+                        </button>
+                        <div id="userDropdown" class="hidden absolute right-0 top-full mt-2 w-48 bg-dark-700 border border-white/10 rounded-xl shadow-xl py-2 z-50">
+                            <a href="dashboard.html" class="flex items-center gap-2 px-4 py-2 text-sm text-gray-300 hover:bg-white/5 hover:text-white transition">
+                                <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
+                            </a>
+                            <a href="#" class="flex items-center gap-2 px-4 py-2 text-sm text-gray-300 hover:bg-white/5 hover:text-white transition">
+                                <i data-lucide="settings" class="w-4 h-4"></i> Settings
+                            </a>
+                            <hr class="border-white/5 my-1">
+                            <button id="logoutBtn" class="flex items-center gap-2 px-4 py-2 text-sm text-loss hover:bg-white/5 w-full transition">
+                                <i data-lucide="log-out" class="w-4 h-4"></i> Sign Out
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="pt-20 pb-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+            <!-- Welcome Header -->
+            <div class="mb-8 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+                <div>
+                    <h1 class="text-2xl sm:text-3xl font-bold mb-1">Welcome back, <span id="welcomeName">Investor</span> 👋</h1>
+                    <p class="text-gray-400">Here's your portfolio overview for <span id="currentDate"></span></p>
+                </div>
+                <a href="stocks.html" class="inline-flex items-center gap-2 bg-primary hover:bg-primary/90 text-white px-5 py-2.5 rounded-xl font-medium transition hover:shadow-lg hover:shadow-primary/25 self-start sm:self-auto">
+                    <i data-lucide="plus" class="w-4 h-4"></i> Add Investment
+                </a>
+            </div>
+
+            <!-- Portfolio Stats Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                <!-- Total Value -->
+                <div class="bg-dark-800 border border-white/5 rounded-2xl p-5 hover:border-primary/20 transition">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-gray-400 text-sm font-medium">Total Value</span>
+                        <div class="w-9 h-9 bg-primary/10 rounded-lg flex items-center justify-center">
+                            <i data-lucide="wallet" class="w-4 h-4 text-primary"></i>
+                        </div>
+                    </div>
+                    <p class="text-2xl font-bold" id="totalValue">$127,450.32</p>
+                    <div class="flex items-center gap-1.5 mt-1.5">
+                        <span class="flex items-center gap-0.5 text-gain text-sm font-medium" id="totalGainPct">
+                            <i data-lucide="trending-up" class="w-3.5 h-3.5"></i> +12.4%
+                        </span>
+                        <span class="text-gray-500 text-sm">all time</span>
+                    </div>
+                </div>
+
+                <!-- Today's Gain -->
+                <div class="bg-dark-800 border border-white/5 rounded-2xl p-5 hover:border-gain/20 transition">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-gray-400 text-sm font-medium">Today's Gain</span>
+                        <div class="w-9 h-9 bg-gain/10 rounded-lg flex items-center justify-center">
+                            <i data-lucide="trending-up" class="w-4 h-4 text-gain"></i>
+                        </div>
+                    </div>
+                    <p class="text-2xl font-bold text-gain" id="todayGain">+$2,340.18</p>
+                    <div class="flex items-center gap-1.5 mt-1.5">
+                        <span class="flex items-center gap-0.5 text-gain text-sm font-medium" id="todayGainPct">
+                            <i data-lucide="trending-up" class="w-3.5 h-3.5"></i> +1.87%
+                        </span>
+                        <span class="text-gray-500 text-sm">today</span>
+                    </div>
+                </div>
+
+                <!-- Invested -->
+                <div class="bg-dark-800 border border-white/5 rounded-2xl p-5 hover:border-purple-500/20 transition">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-gray-400 text-sm font-medium">Total Invested</span>
+                        <div class="w-9 h-9 bg-purple-500/10 rounded-lg flex items-center justify-center">
+                            <i data-lucide="piggy-bank" class="w-4 h-4 text-purple-400"></i>
+                        </div>
+                    </div>
+                    <p class="text-2xl font-bold" id="totalInvested">$98,500.00</p>
+                    <p class="text-gray-500 text-sm mt-1.5" id="stockCount">Across 12 stocks</p>
+                </div>
+
+                <!-- Cash Balance -->
+                <div class="bg-dark-800 border border-white/5 rounded-2xl p-5 hover:border-yellow-500/20 transition">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-gray-400 text-sm font-medium">Cash Balance</span>
+                        <div class="w-9 h-9 bg-yellow-500/10 rounded-lg flex items-center justify-center">
+                            <i data-lucide="banknote" class="w-4 h-4 text-yellow-400"></i>
+                        </div>
+                    </div>
+                    <p class="text-2xl font-bold" id="cashBalance">$28,950.32</p>
+                    <p class="text-gray-500 text-sm mt-1.5">Available to invest</p>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                <!-- Portfolio Performance Chart -->
+                <div class="lg:col-span-2 bg-dark-800 border border-white/5 rounded-2xl p-4 sm:p-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-6 gap-3">
+                        <div>
+                            <h2 class="font-bold text-lg">Portfolio Performance</h2>
+                            <p class="text-gray-500 text-sm">Value over time</p>
+                        </div>
+                        <div class="flex gap-1.5" id="portfolioRangeBtns">
+                            <button data-range="1W" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-primary/10 text-primary transition">1W</button>
+                            <button data-range="1M" class="px-3 py-1.5 rounded-lg text-xs font-medium text-gray-400 hover:bg-white/5 transition">1M</button>
+                            <button data-range="3M" class="px-3 py-1.5 rounded-lg text-xs font-medium text-gray-400 hover:bg-white/5 transition">3M</button>
+                            <button data-range="6M" class="px-3 py-1.5 rounded-lg text-xs font-medium text-gray-400 hover:bg-white/5 transition">6M</button>
+                            <button data-range="1Y" class="px-3 py-1.5 rounded-lg text-xs font-medium text-gray-400 hover:bg-white/5 transition">1Y</button>
+                            <button data-range="ALL" class="px-3 py-1.5 rounded-lg text-xs font-medium text-gray-400 hover:bg-white/5 transition">ALL</button>
+                        </div>
+                    </div>
+                    <div class="h-64 sm:h-72">
+                        <canvas id="portfolioChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Allocation Doughnut -->
+                <div class="bg-dark-800 border border-white/5 rounded-2xl p-4 sm:p-6">
+                    <h2 class="font-bold text-lg mb-1">Allocation</h2>
+                    <p class="text-gray-500 text-sm mb-4">By sector</p>
+                    <div class="h-44 flex items-center justify-center">
+                        <canvas id="allocationChart"></canvas>
+                    </div>
+                    <div class="mt-4 space-y-2.5" id="allocationLegend"></div>
+                </div>
+            </div>
+
+            <!-- Holdings Table -->
+            <div class="bg-dark-800 border border-white/5 rounded-2xl p-4 sm:p-6 mb-8">
+                <div class="flex items-center justify-between mb-6">
+                    <div>
+                        <h2 class="font-bold text-lg">Holdings</h2>
+                        <p class="text-gray-500 text-sm">Your current stock positions</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="flex bg-dark-700 rounded-lg p-0.5">
+                            <button id="viewTable" class="px-3 py-1.5 rounded-md text-xs font-medium bg-primary/10 text-primary transition">
+                                <i data-lucide="table-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button id="viewCards" class="px-3 py-1.5 rounded-md text-xs font-medium text-gray-400 hover:text-white transition">
+                                <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Table View -->
+                <div id="holdingsTableView" class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="text-gray-400 border-b border-white/5">
+                                <th class="text-left pb-3 font-medium">Stock</th>
+                                <th class="text-right pb-3 font-medium">Shares</th>
+                                <th class="text-right pb-3 font-medium">Avg Cost</th>
+                                <th class="text-right pb-3 font-medium">Price</th>
+                                <th class="text-right pb-3 font-medium">Value</th>
+                                <th class="text-right pb-3 font-medium">P&L</th>
+                                <th class="text-right pb-3 font-medium">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="holdingsTableBody"></tbody>
+                    </table>
+                </div>
+
+                <!-- Cards View (hidden by default) -->
+                <div id="holdingsCardsView" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+                <!-- Empty State -->
+                <div id="holdingsEmpty" class="hidden text-center py-12">
+                    <div class="w-16 h-16 bg-dark-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                        <i data-lucide="package-open" class="w-8 h-8 text-gray-500"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold mb-2">No Holdings Yet</h3>
+                    <p class="text-gray-400 mb-4 max-w-sm mx-auto">Start building your portfolio by adding your first stock investment.</p>
+                    <a href="stocks.html" class="inline-flex items-center gap-2 bg-primary hover:bg-primary/90 text-white px-5 py-2.5 rounded-xl font-medium transition">
+                        <i data-lucide="plus" class="w-4 h-4"></i> Browse Stocks
+                    </a>
+                </div>
+            </div>
+
+            <!-- Bottom Row: Watchlist & Activity -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Watchlist -->
+                <div class="bg-dark-800 border border-white/5 rounded-2xl p-4 sm:p-6">
+                    <div class="flex items-center justify-between mb-5">
+                        <div>
+                            <h2 class="font-bold text-lg">Watchlist</h2>
+                            <p class="text-gray-500 text-sm">Stocks you're tracking</p>
+                        </div>
+                        <a href="stocks.html" class="text-primary hover:text-primary/80 text-sm font-medium flex items-center gap-1 transition">
+                            Add <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                        </a>
+                    </div>
+                    <div class="space-y-2" id="watchlistContainer"></div>
+                    <div id="watchlistEmpty" class="hidden text-center py-8">
+                        <i data-lucide="eye" class="w-8 h-8 text-gray-600 mx-auto mb-3"></i>
+                        <p class="text-gray-500 text-sm">No stocks in watchlist</p>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="bg-dark-800 border border-white/5 rounded-2xl p-4 sm:p-6">
+                    <div class="flex items-center justify-between mb-5">
+                        <div>
+                            <h2 class="font-bold text-lg">Recent Activity</h2>
+                            <p class="text-gray-500 text-sm">Your latest transactions</p>
+                        </div>
+                        <button class="text-primary hover:text-primary/80 text-sm font-medium transition">View All</button>
+                    </div>
+                    <div class="space-y-2" id="activityContainer"></div>
+                    <div id="activityEmpty" class="hidden text-center py-8">
+                        <i data-lucide="clock" class="w-8 h-8 text-gray-600 mx-auto mb-3"></i>
+                        <p class="text-gray-500 text-sm">No recent activity</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Market News -->
+            <div class="mt-8 bg-dark-800 border border-white/5 rounded-2xl p-4 sm:p-6">
+                <div class="flex items-center justify-between mb-5">
+                    <div>
+                        <h2 class="font-bold text-lg">Market News</h2>
+                        <p class="text-gray-500 text-sm">Latest headlines affecting your portfolio</p>
+                    </div>
+                    <button class="text-primary hover:text-primary/80 text-sm font-medium transition">See All</button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="newsGrid"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Trade Modal -->
+    <div id="tradeModal" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" id="tradeModalOverlay"></div>
+        <div class="relative bg-dark-800 border border-white/10 rounded-2xl p-6 w-full max-w-md shadow-2xl transform transition-all">
+            <div class="flex items-center justify-between mb-5">
+                <h3 class="text-lg font-bold" id="tradeModalTitle">Trade Stock</h3>
+                <button id="tradeModalClose" class="text-gray-400 hover:text-white transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="flex bg-dark-700 rounded-xl p-1 mb-5" id="modalTradeToggle">
+                <button data-type="buy" class="flex-1 py-2.5 rounded-lg text-sm font-semibold bg-gain text-white transition">Buy</button>
+                <button data-type="sell" class="flex-1 py-2.5 rounded-lg text-sm font-semibold text-gray-400 transition">Sell</button>
+            </div>
+            <div class="space-y-4">
+                <div class="flex items-center gap-3 bg-dark-700 rounded-xl p-3">
+                    <div class="w-10 h-10 bg-dark-600 rounded-lg flex items-center justify-center font-bold text-sm" id="modalStockIcon">--</div>
+                    <div>
+                        <div class="font-semibold" id="modalStockSymbol">---</div>
+                        <div class="text-gray-400 text-xs" id="modalStockName">---</div>
+                    </div>
+                    <div class="ml-auto text-right">
+                        <div class="font-semibold" id="modalStockPrice">$0.00</div>
+                        <div class="text-xs text-gray-400">per share</div>
+                    </div>
+                </div>
+                <div>
+                    <label class="text-sm text-gray-400 mb-1.5 block">Number of Shares</label>
+                    <input type="number" id="modalShares" value="1" min="1" class="w-full bg-dark-700 border border-white/10 rounded-xl px-4 py-3 text-white text-lg font-medium focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/50 transition">
+                </div>
+                <div class="bg-dark-700 rounded-xl p-4 space-y-2.5">
+                    <div class="flex justify-between text-sm">
+                        <span class="text-gray-400">Price per share</span>
+                        <span id="modalPricePerShare">$0.00</span>
+                    </div>
+                    <div class="flex justify-between text-sm">
+                        <span class="text-gray-400">Shares</span>
+                        <span id="modalShareCount">1</span>
+                    </div>
+                    <div class="border-t border-white/5 pt-2.5 flex justify-between font-semibold">
+                        <span>Total</span>
+                        <span id="modalTotalPrice">$0.00</span>
+                    </div>
+                </div>
+                <button id="modalTradeBtn" class="w-full bg-gain hover:bg-gain/90 text-white py-3 rounded-xl font-semibold transition text-base">
+                    Place Buy Order
+                </button>
+            </div>
+            <div id="modalTradeMsg" class="hidden mt-3 rounded-xl px-4 py-3 text-sm text-center"></div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        // ===== State =====
+        let currentUser = null;
+        let portfolioChart = null;
+        let allocationChart = null;
+        let currentTradeType = 'buy';
+        let currentTradeSymbol = '';
+        let currentTradePrice = 0;
+
+        // ===== Holdings Data =====
+        const holdingsData = [
+            { symbol: 'AAPL', name: 'Apple Inc.', shares: 50, avgCost: 145.20, price: 178.50, change: 1.82, sector: 'Technology' },
+            { symbol: 'MSFT', name: 'Microsoft Corp.', shares: 30, avgCost: 280.00, price: 342.15, change: 2.45, sector: 'Technology' },
+            { symbol: 'GOOGL', name: 'Alphabet Inc.', shares: 20, avgCost: 98.50, price: 132.40, change: -0.87, sector: 'Technology' },
+            { symbol: 'AMZN', name: 'Amazon.com Inc.', shares: 15, avgCost: 115.00, price: 148.60, change: 1.23, sector: 'Consumer' },
+            { symbol: 'NVDA', name: 'NVIDIA Corp.', shares: 25, avgCost: 420.00, price: 520.80, change: 4.56, sector: 'Technology' },
+            { symbol: 'TSLA', name: 'Tesla Inc.', shares: 10, avgCost: 245.00, price: 218.30, change: -2.34, sector: 'Consumer' },
+            { symbol: 'JPM', name: 'JPMorgan Chase', shares: 20, avgCost: 148.50, price: 168.40, change: 0.92, sector: 'Finance' },
+            { symbol: 'UNH', name: 'UnitedHealth Group', shares: 5, avgCost: 490.00, price: 528.70, change: 1.78, sector: 'Healthcare' },
+        ];
+
+        // ===== Init =====
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            checkAuth();
+            initUserMenu();
+            setCurrentDate();
+            renderPortfolioChart('1W');
+            renderAllocationChart();
+            renderHoldings();
+            renderWatchlist();
+            renderActivity();
+            renderNews();
+            initPortfolioRangeButtons();
+            initViewToggle();
+            initTradeModal();
+        });
+
+        // ===== Auth Check =====
+        function checkAuth() {
+            try {
+                const stored = localStorage.getItem('stockvault_user');
+                currentUser = stored ? JSON.parse(stored) : null;
+            } catch (e) {
+                currentUser = null;
+            }
+
+            if (!currentUser) {
+                // Don't redirect — show demo data instead
+                currentUser = { name: 'Demo User', email: 'demo@stockvault.com', id: 'demo' };
+            }
+
+            const name = (currentUser && currentUser.name) || 'Investor';
+            document.getElementById('welcomeName').textContent = name;
+            document.getElementById('userName').textContent = name;
+            const initial = name.charAt(0).toUpperCase();
+            document.getElementById('userAvatar').textContent = initial;
+        }
+
+        // ===== User Menu =====
+        function initUserMenu() {
+            const btn = document.getElementById('userMenuBtn');
+            const dropdown = document.getElementById('userDropdown');
+
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                dropdown.classList.toggle('hidden');
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!dropdown.contains(e.target)) {
+                    dropdown.classList.add('hidden');
+                }
+            });
+
+            document.getElementById('logoutBtn').addEventListener('click', () => {
+                localStorage.removeItem('stockvault_user');
+                window.location.href = 'login.html';
+            });
+        }
+
+        // ===== Current Date =====
+        function setCurrentDate() {
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('currentDate').textContent = now.toLocaleDateString('en-US', options);
+        }
+
+        // ===== Portfolio Performance Chart =====
+        function renderPortfolioChart(range) {
+            const ctx = document.getElementById('portfolioChart').getContext('2d');
+
+            if (portfolioChart) {
+                portfolioChart.destroy();
+            }
+
+            const rangeConfig = {
+                '1W':  { points: 7,   labelFn: (i) => ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][i], base: 118000, variance: 4000 },
+                '1M':  { points: 30,  labelFn: (i) => `Day ${i+1}`, base: 108000, variance: 8000 },
+                '3M':  { points: 90,  labelFn: (i) => `W${Math.floor(i/7)+1}`, base: 95000, variance: 15000 },
+                '6M':  { points: 180, labelFn: (i) => `M${Math.floor(i/30)+1}`, base: 82000, variance: 25000 },
+                '1Y':  { points: 365, labelFn: (i) => { const m = Math.floor(i/30); return ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m % 12]; }, base: 72000, variance: 35000 },
+                'ALL': { points: 730, labelFn: (i) => { const yr = 2023 + Math.floor(i/365); return yr.toString(); }, base: 50000, variance: 60000 },
+            };
+
+            const config = rangeConfig[range] || rangeConfig['1W'];
+            const labels = [];
+            const data = [];
+            let value = config.base;
+
+            for (let i = 0; i < config.points; i++) {
+                labels.push(config.labelFn(i));
+                value += (Math.random() - 0.42) * (config.variance / config.points);
+                value = Math.max(config.base * 0.8, value);
+                data.push(parseFloat(value.toFixed(2)));
+            }
+
+            // Ensure last value matches display
+            data[data.length - 1] = 127450.32;
+
+            portfolioChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels,
+                    datasets: [{
+                        data,
+                        borderColor: '#6366f1',
+                        backgroundColor: (context) => {
+                            const chart = context.chart;
+                            const { ctx: c, chartArea } = chart;
+                            if (!chartArea) return 'rgba(99,102,241,0.1)';
+                            const gradient = c.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+                            gradient.addColorStop(0, 'rgba(99,102,241,0.15)');
+                            gradient.addColorStop(0.5, 'rgba(99,102,241,0.05)');
+                            gradient.addColorStop(1, 'rgba(99,102,241,0)');
+                            return gradient;
+                        },
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 0,
+                        pointHoverRadius: 6,
+                        pointHoverBackgroundColor: '#6366f1',
+                        pointHoverBorderColor: '#fff',
+                        pointHoverBorderWidth: 2,
+                        borderWidth: 2.5,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { intersect: false, mode: 'index' },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#1e293b',
+                            borderColor: 'rgba(255,255,255,0.1)',
+                            borderWidth: 1,
+                            titleColor: '#9ca3af',
+                            bodyColor: '#fff',
+                            bodyFont: { weight: 'bold', size: 14 },
+                            padding: 12,
+                            cornerRadius: 10,
+                            displayColors: false,
+                            callbacks: {
+                                label: (c) => '$' + c.parsed.y.toLocaleString('en-US', { minimumFractionDigits: 2 })
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { color: 'rgba(255,255,255,0.03)', drawBorder: false },
+                            ticks: { color: '#4b5563', font: { size: 11 }, maxTicksLimit: 8 },
+                            border: { display: false }
+                        },
+                        y: {
+                            grid: { color: 'rgba(255,255,255,0.03)', drawBorder: false },
+                            ticks: {
+                                color: '#4b5563',
+                                font: { size: 11 },
+                                callback: v => '$' + (v / 1000).toFixed(0) + 'k',
+                                maxTicksLimit: 6
+                            },
+                            border: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        // ===== Portfolio Range Buttons =====
+        function initPortfolioRangeButtons() {
+            const container = document.getElementById('portfolioRangeBtns');
+            container.querySelectorAll('button').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    container.querySelectorAll('button').forEach(b => {
+                        b.className = 'px-3 py-1.5 rounded-lg text-xs font-medium text-gray-400 hover:bg-white/5 transition';
+                    });
+                    btn.className = 'px-3 py-1.5 rounded-lg text-xs font-medium bg-primary/10 text-primary transition';
+                    renderPortfolioChart(btn.dataset.range);
+                });
+            });
+        }
+
+        // ===== Allocation Chart =====
+        function renderAllocationChart() {
+            const ctx = document.getElementById('allocationChart').getContext('2d');
+
+            if (allocationChart) {
+                allocationChart.destroy();
+            }
+
+            // Calculate real allocation from holdings
+            const sectorMap = {};
+            let totalVal = 0;
+            holdingsData.forEach(h => {
+                const val = h.shares * h.price;
+                sectorMap[h.sector] = (sectorMap[h.sector] || 0) + val;
+                totalVal += val;
+            });
+
+            const colors = {
+                'Technology': '#6366f1',
+                'Healthcare': '#10b981',
+                'Finance': '#f59e0b',
+                'Consumer': '#ec4899',
+                'Energy': '#ef4444',
+                'Other': '#8b5cf6',
+            };
+
+            const allocData = Object.entries(sectorMap).map(([label, value]) => ({
+                label,
+                value: Math.round((value / totalVal) * 100),
+                color: colors[label] || colors['Other']
+            })).sort((a, b) => b.value - a.value);
+
+            allocationChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: allocData.map(d => d.label),
+                    datasets: [{
+                        data: allocData.map(d => d.value),
+                        backgroundColor: allocData.map(d => d.color),
+                        borderWidth: 0,
+                        hoverOffset: 6,
+                        spacing: 2,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '72%',
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#1e293b',
+                            borderColor: 'rgba(255,255,255,0.1)',
+                            borderWidth: 1,
+                            bodyColor: '#fff',
+                            padding: 10,
+                            cornerRadius: 8,
+                            callbacks: {
+                                label: (c) => c.label + ': ' + c.parsed + '%'
+                            }
+                        }
+                    }
+                }
+            });
+
+            const legend = document.getElementById('allocationLegend');
+            legend.innerHTML = allocData.map(d => `
+                <div class="flex items-center justify-between text-sm">
+                    <div class="flex items-center gap-2">
+                        <div class="w-2.5 h-2.5 rounded-full" style="background:${d.color}"></div>
+                        <span class="text-gray-300">${d.label}</span>
+                    </div>
+                    <span class="font-medium">${d.value}%</span>
+                </div>
+            `).join('');
+        }
+
+        // ===== Holdings =====
+        function renderHoldings() {
+            if (holdingsData.length === 0) {
+                document.getElementById('holdingsTableView').classList.add('hidden');
+                document.getElementById('holdingsCardsView').classList.add('hidden');
+                document.getElementById('holdingsEmpty').classList.remove('hidden');
+                return;
+            }
+
+            document.getElementById('holdingsEmpty').classList.add('hidden');
+            renderHoldingsTable();
+            renderHoldingsCards();
+            updatePortfolioStats();
+        }
+
+        function renderHoldingsTable() {
+            const tbody = document.getElementById('holdingsTableBody');
+            tbody.innerHTML = holdingsData.map(h => {
+                const value = h.shares * h.price;
+                const costBasis = h.shares * h.avgCost;
+                const pl = value - costBasis;
+                const plPct = ((h.price - h.avgCost) / h.avgCost * 100).toFixed(2);
+                const isGain = pl >= 0;
+                const priceChange = h.change >= 0;
+
+                return `
+                    <tr class="border-b border-white/5 hover:bg-white/[0.02] transition group">
+                        <td class="py-4 pr-4">
+                            <a href="stock-detail.html?symbol=${h.symbol}" class="flex items-center gap-3 hover:text-primary transition">
+                                <div class="w-9 h-9 bg-dark-600 rounded-lg flex items-center justify-center font-bold text-xs text-gray-400 group-hover:bg-primary/10 group-hover:text-primary transition">
+                                    ${h.symbol.slice(0, 2)}
+                                </div>
+                                <div>
+                                    <div class="font-semibold">${h.symbol}</div>
+                                    <div class="text-gray-500 text-xs">${h.name}</div>
+                                </div>
+                            </a>
+                        </td>
+                        <td class="text-right py-4 tabular-nums">${h.shares}</td>
+                        <td class="text-right py-4 text-gray-400 tabular-nums">$${h.avgCost.toFixed(2)}</td>
+                        <td class="text-right py-4">
+                            <div class="font-medium tabular-nums">$${h.price.toFixed(2)}</div>
+                            <div class="text-xs ${priceChange ? 'text-gain' : 'text-loss'} tabular-nums">${priceChange ? '+' : ''}${h.change.toFixed(2)}%</div>
+                        </td>
+                        <td class="text-right py-4 font-medium tabular-nums">$${value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                        <td class="text-right py-4">
+                            <div class="font-medium ${isGain ? 'text-gain' : 'text-loss'} tabular-nums">${isGain ? '+' : ''}$${pl.toFixed(2)}</div>
+                            <div class="text-xs ${isGain ? 'text-gain' : 'text-loss'} tabular-nums">${isGain ? '+' : ''}${plPct}%</div>
+                        </td>
+                        <td class="text-right py-4">
+                            <button onclick="openTradeModal('${h.symbol}', '${h.name}', ${h.price})" class="text-primary hover:text-primary/80 text-xs font-medium opacity-0 group-hover:opacity-100 transition bg-primary/10 hover:bg-primary/20 px-3 py-1.5 rounded-lg">
+                                Trade
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderHoldingsCards() {
+            const container = document.getElementById('holdingsCardsView');
+            container.innerHTML = holdingsData.map(h => {
+                const value = h.shares * h.price;
+                const costBasis = h.shares * h.avgCost;
+                const pl = value - costBasis;
+                const plPct = ((h.price - h.avgCost) / h.avgCost * 100).toFixed(2);
+                const isGain = pl >= 0;
+
+                return `
+                    <a href="stock-detail.html?symbol=${h.symbol}" class="bg-dark-700 border border-white/5 rounded-xl p-4 hover:border-primary/20 transition block">
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="flex items-center gap-2">
+                                <div class="w-8 h-8 bg-dark-600 rounded-lg flex items-center justify-center font-bold text-xs text-gray-400">${h.symbol.slice(0,2)}</div>
+                                <div>
+                                    <div class="font-semibold text-sm">${h.symbol}</div>
+                                    <div class="text-gray-500 text-xs">${h.shares} shares</div>
+                                </div>
+                            </div>
+                            <span class="${isGain ? 'bg-gain/10 text-gain' : 'bg-loss/10 text-loss'} text-xs font-semibold px-2 py-0.5 rounded-md">${isGain ? '+' : ''}${plPct}%</span>
+                        </div>
+                        <div class="flex justify-between items-end">
+                            <div>
+                                <div class="text-lg font-bold tabular-nums">$${value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                                <div class="text-xs text-gray-500">Value</div>
+                            </div>
+                            <div class="text-right">
+                                <div class="${isGain ? 'text-gain' : 'text-loss'} text-sm font-medium tabular-nums">${isGain ? '+' : ''}$${pl.toFixed(2)}</div>
+                                <div class="text-xs text-gray-500">P&L</div>
+                            </div>
+                        </div>
+                    </a>
+                `;
+            }).join('');
+        }
+
+        function updatePortfolioStats() {
+            let totalValue = 0;
+            let totalInvested = 0;
+
+            holdingsData.forEach(h => {
+                totalValue += h.shares * h.price;
+                totalInvested += h.shares * h.avgCost;
+            });
+
+            const cashBalance = 28950.32;
+            const grandTotal = totalValue + cashBalance;
+            const totalPL = totalValue - totalInvested;
+            const totalPLPct = ((totalPL / totalInvested) * 100).toFixed(2);
+            const todayGain = 2340.18;
+            const todayGainPct = 1.87;
+
+            document.getElementById('totalValue').textContent = '$' + grandTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+            const totalGainEl = document.getElementById('totalGainPct');
+            const isTotalGain = totalPL >= 0;
+            totalGainEl.className = `flex items-center gap-0.5 text-sm font-medium ${isTotalGain ? 'text-gain' : 'text-loss'}`;
+            totalGainEl.innerHTML = `<i data-lucide="${isTotalGain ? 'trending-up' : 'trending-down'}" class="w-3.5 h-3.5"></i> ${isTotalGain ? '+' : ''}${totalPLPct}%`;
+
+            document.getElementById('todayGain').textContent = (todayGain >= 0 ? '+' : '') + '$' + todayGain.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            document.getElementById('todayGain').className = `text-2xl font-bold ${todayGain >= 0 ? 'text-gain' : 'text-loss'}`;
+
+            const todayGainPctEl = document.getElementById('todayGainPct');
+            todayGainPctEl.className = `flex items-center gap-0.5 text-sm font-medium ${todayGain >= 0 ? 'text-gain' : 'text-loss'}`;
+            todayGainPctEl.innerHTML = `<i data-lucide="${todayGain >= 0 ? 'trending-up' : 'trending-down'}" class="w-3.5 h-3.5"></i> ${todayGain >= 0 ? '+' : ''}${todayGainPct}%`;
+
+            document.getElementById('totalInvested').textContent = '$' + totalInvested.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            document.getElementById('stockCount').textContent = `Across ${holdingsData.length} stocks`;
+            document.getElementById('cashBalance').textContent = '$' + cashBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+            lucide.createIcons();
+        }
+
+        // ===== View Toggle =====
+        function initViewToggle() {
+            const tableBtn = document.getElementById('viewTable');
+            const cardsBtn = document.getElementById('viewCards');
+            const tableView = document.getElementById('holdingsTableView');
+            const cardsView = document.getElementById('holdingsCardsView');
+
+            tableBtn.addEventListener('click', () => {
+                tableView.classList.remove('hidden');
+                cardsView.classList.add('hidden');
+                tableBtn.className = 'px-3 py-1.5 rounded-md text-xs font-medium bg-primary/10 text-primary transition';
+                cardsBtn.className = 'px-3 py-1.5 rounded-md text-xs font-medium text-gray-400 hover:text-white transition';
+            });
+
+            cardsBtn.addEventListener('click', () => {
+                tableView.classList.add('hidden');
+                cardsView.classList.remove('hidden');
+                cardsBtn.className = 'px-3 py-1.5 rounded-md text-xs font-medium bg-primary/10 text-primary transition';
+                tableBtn.className = 'px-3 py-1.5 rounded-md text-xs font-medium text-gray-400 hover:text-white transition';
+                lucide.createIcons();
+            });
+        }
+
+        // ===== Watchlist =====
+        function renderWatchlist() {
+            const stocks = [
+                { symbol: 'META', name: 'Meta Platforms', price: 375.20, change: 2.45 },
+                { symbol: 'AMD', name: 'AMD Inc.', price: 142.80, change: -1.32 },
+                { symbol: 'NFLX', name: 'Netflix Inc.', price: 448.50, change: 5.10 },
+                { symbol: 'CRM', name: 'Salesforce Inc.', price: 265.30, change: 1.80 },
+                { symbol: 'V', name: 'Visa Inc.', price: 262.50, change: 0.65 },
+            ];
+
+            const container = document.getElementById('watchlistContainer');
+            const emptyEl = document.getElementById('watchlistEmpty');
+
+            if (!stocks || stocks.length === 0) {
+                container.classList.add('hidden');
+                emptyEl.classList.remove('hidden');
+                return;
+            }
+
+            emptyEl.classList.add('hidden');
+            container.classList.remove('hidden');
+
+            container.innerHTML = stocks.map(s => {
+                const isGain = s.change >= 0;
+                return `
+                    <a href="stock-detail.html?symbol=${s.symbol}" class="flex items-center justify-between p-3 rounded-xl hover:bg-white/[0.03] transition group">
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 bg-dark-600 rounded-lg flex items-center justify-center font-bold text-xs text-gray-400 group-hover:bg-primary/10 group-hover:text-primary transition">
+                                ${s.symbol.slice(0, 2)}
+                            </div>
+                            <div>
+                                <div class="font-semibold text-sm">${s.symbol}</div>
+                                <div class="text-gray-500 text-xs">${s.name}</div>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="font-medium text-sm tabular-nums">$${s.price.toFixed(2)}</div>
+                            <div class="text-xs ${isGain ? 'text-gain' : 'text-loss'} tabular-nums">${isGain ? '+' : ''}${s.change.toFixed(2)}%</div>
+                        </div>
+                    </a>
+                `;
+            }).join('');
+        }
+
+        // ===== Activity =====
+        function renderActivity() {
+            const activities = [
+                { type: 'buy', symbol: 'NVDA', shares: 5, price: 515.20, date: 'Today, 2:34 PM' },
+                { type: 'sell', symbol: 'TSLA', shares: 3, price: 225.40, date: 'Today, 11:15 AM' },
+                { type: 'buy', symbol: 'AAPL', shares: 10, price: 175.80, date: 'Yesterday' },
+                { type: 'dividend', symbol: 'MSFT', amount: 24.00, date: '2 days ago' },
+                { type: 'buy', symbol: 'JPM', shares: 20, price: 165.20, date: '3 days ago' },
+                { type: 'sell', symbol: 'GOOGL', shares: 5, price: 128.90, date: '4 days ago' },
+            ];
+
+            const container = document.getElementById('activityContainer');
+            const emptyEl = document.getElementById('activityEmpty');
+
+            if (!activities || activities.length === 0) {
+                container.classList.add('hidden');
+                emptyEl.classList.remove('hidden');
+                return;
+            }
+
+            emptyEl.classList.add('hidden');
+            container.classList.remove('hidden');
+
+            container.innerHTML = activities.map(a => {
+                const isBuy = a.type === 'buy';
+                const isSell = a.type === 'sell';
+                const isDiv = a.type === 'dividend';
+                const icon = isBuy ? 'arrow-down-left' : isSell ? 'arrow-up-right' : 'gift';
+                const color = isBuy ? 'text-gain' : isSell ? 'text-loss' : 'text-yellow-400';
+                const bgColor = isBuy ? 'bg-gain/10' : isSell ? 'bg-loss/10' : 'bg-yellow-400/10';
+                const label = isBuy ? 'Bought' : isSell ? 'Sold' : 'Dividend';
+                const detail = isDiv ? '$' + (a.amount || 0).toFixed(2) : (a.shares || 0) + ' shares @ $' + (a.price || 0).toFixed(2);
+
+                return `
+                    <div class="flex items-center gap-3 p-3 rounded-xl hover:bg-white/[0.03] transition">
+                        <div class="w-9 h-9 ${bgColor} rounded-lg flex items-center justify-center flex-shrink-0">
+                            <i data-lucide="${icon}" class="w-4 h-4 ${color}"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="text-sm font-medium">${label} <span class="text-primary">${a.symbol || '---'}</span></div>
+                            <div class="text-xs text-gray-400">${detail}</div>
+                        </div>
+                        <div class="text-xs text-gray-500 flex-shrink-0">${a.date || ''}</div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        // ===== News =====
+        function renderNews() {
+            const news = [
+                { title: 'NVIDIA Surges to All-Time High on AI Demand', source: 'Reuters', time: '1h ago', img: 'http://static.photos/technology/640x360/10' },
+                { title: 'Federal Reserve Signals Potential Rate Cuts in 2025', source: 'Bloomberg', time: '3h ago', img: 'http://static.photos/finance/640x360/22' },
+                { title: 'Apple Reports Record Services Revenue in Q4', source: 'CNBC', time: '5h ago', img: 'http://static.photos/technology/640x360/35' },
+            ];
+
+            const container = document.getElementById('newsGrid');
+            container.innerHTML = news.map(n => `
+                <a href="#" class="group block bg-dark-700 border border-white/5 rounded-xl overflow-hidden hover:border-primary/20 transition">
+                    <div class="h-36 bg-dark-600 overflow-hidden">
+                        <img src="${n.img}" alt="" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" loading="lazy">
+                    </div>
+                    <div class="p-4">
+                        <h3 class="text-sm font-semibold group-hover:text-primary transition line-clamp-2 mb-2">${n.title}</h3>
+                        <div class="flex items-center gap-2 text-xs text-gray-500">
+                            <span>${n.source}</span>
+                            <span>•</span>
+                            <span>${n.time}</span>
+                        </div>
+                    </div>
+                </a>
+            `).join('');
+        }
+
+        // ===== Trade Modal =====
+        function initTradeModal() {
+            const modal = document.getElementById('tradeModal');
+            const overlay = document.getElementById('tradeModalOverlay');
+            const closeBtn = document.getElementById('tradeModalClose');
+
+            overlay.addEventListener('click', closeTradeModal);
+            closeBtn.addEventListener('click', closeTradeModal);
+
+            // Trade type toggle
+            document.querySelectorAll('#modalTradeToggle button').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    currentTradeType = btn.dataset.type;
+                    document.querySelectorAll('#modalTradeToggle button').forEach(b => {
+                        b.className = 'flex-1 py-2.5 rounded-lg text-sm font-semibold text-gray-400 transition';
+                    });
+                    btn.className = `flex-1 py-2.5 rounded-lg text-sm font-semibold transition ${currentTradeType === 'buy' ? 'bg-gain text-white' : 'bg-loss text-white'}`;
+                    const tradeBtnEl = document.getElementById('modalTradeBtn');
+                    tradeBtnEl.textContent = `Place ${currentTradeType === 'buy' ? 'Buy' : 'Sell'} Order`;
+                    tradeBtnEl.className = `w-full py-3 rounded-xl font-semibold transition text-base ${currentTradeType === 'buy' ? 'bg-gain hover:bg-gain/90 text-white' : 'bg-loss hover:bg-loss/90 text-white'}`;
+                    updateModalTotal();
+                });
+            });
+
+            // Shares input
+            document.getElementById('modalShares').addEventListener('input', updateModalTotal);
+
+            // Place order
+            document.getElementById('modalTradeBtn').addEventListener('click', () => {
+                const user = JSON.parse(localStorage.getItem('stockvault_user') || 'null');
+                if (!user || user.id === 'demo') {
+                    const msgEl = document.getElementById('modalTradeMsg');
+                    msgEl.textContent = 'Please sign in to place trades.';
+                    msgEl.className = 'mt-3 rounded-xl px-4 py-3 text-sm text-center bg-loss/10 border border-loss/30 text-loss';
+                    msgEl.classList.remove('hidden');
+                    setTimeout(() => { msgEl.classList.add('hidden'); closeTradeModal(); window.location.href = 'login.html'; }, 2000);
+                    return;
+                }
+
+                const shares = parseInt(document.getElementById('modalShares').value) || 0;
+                if (shares <= 0) return;
+
+                const msgEl = document.getElementById('modalTradeMsg');
+                msgEl.textContent = `${currentTradeType === 'buy' ? 'Buy' : 'Sell'} order for ${shares} shares of ${currentTradeSymbol} placed successfully! ✅`;
+                msgEl.className = 'mt-3 rounded-xl px-4 py-3 text-sm text-center bg-gain/10 border border-gain/30 text-gain';
+                msgEl.classList.remove('hidden');
+                setTimeout(() => { msgEl.classList.add('hidden'); closeTradeModal(); }, 2000);
+            });
+        }
+
+        function openTradeModal(symbol, name, price) {
+            currentTradeSymbol = symbol || '---';
+            currentTradePrice = price || 0;
+
+            document.getElementById('tradeModalTitle').textContent = `Trade ${symbol}`;
+            document.getElementById('modalStockIcon').textContent = (symbol || '--').slice(0, 2);
+            document.getElementById('modalStockSymbol').textContent = symbol || '---';
+            document.getElementById('modalStockName').textContent = name || '---';
+            document.getElementById('modalStockPrice').textContent = '$' + (price || 0).toFixed(2);
+            document.getElementById('modalShares').value = 1;
+            document.getElementById('modalTradeMsg').classList.add('hidden');
+            updateModalTotal();
+
+            document.getElementById('tradeModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            lucide.createIcons();
+        }
+
+        function closeTradeModal() {
+            document.getElementById('tradeModal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        function updateModalTotal() {
+            const shares = parseInt(document.getElementById('modalShares').value) || 0;
+            const price = currentTradePrice || 0;
+            const total = shares * price;
+
+            document.getElementById('modalPricePerShare').textContent = '$' + price.toFixed(2);
+            document.getElementById('modalShareCount').textContent = shares;
+            document.getElementById('modalTotalPrice').textContent = '$' + total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+    </script>
+</body>
+</html>

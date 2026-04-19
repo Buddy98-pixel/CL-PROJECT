@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Detail - StockVault</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#6366f1',
+                        dark: { 900: '#0a0e1a', 800: '#0f1629', 700: '#151d36', 600: '#1a2340' },
+                        gain: '#10b981',
+                        loss: '#ef4444',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-dark-900 text-white min-h-screen">
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 bg-dark-800/80 backdrop-blur-xl border-b border-white/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <a href="index.html" class="flex items-center gap-2">
+                    <div class="w-8 h-8 bg-gradient-to-br from-primary to-purple-500 rounded-lg flex items-center justify-center">
+                        <i data-lucide="trending-up" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <span class="text-xl font-bold bg-gradient-to-r from-primary to-purple-400 bg-clip-text text-transparent">StockVault</span>
+                </a>
+                <div class="hidden md:flex items-center gap-8">
+                    <a href="index.html" class="text-gray-400 hover:text-white transition">Markets</a>
+                    <a href="stocks.html" class="text-white font-medium">Stocks</a>
+                    <a href="dashboard.html" class="text-gray-400 hover:text-white transition">Portfolio</a>
+                </div>
+                <div class="flex items-center gap-3">
+                    <a href="login.html" class="hidden sm:block text-gray-300 hover:text-white transition px-4 py-2">Sign In</a>
+                    <a href="register.html" class="bg-primary hover:bg-primary/90 text-white px-5 py-2 rounded-lg font-medium transition">Get Started</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="pt-20 pb-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+            <!-- Breadcrumb -->
+            <div class="flex items-center gap-2 text-sm text-gray-400 mb-6">
+                <a href="stocks.html" class="hover:text-white transition">Stocks</a>
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                <span class="text-white" id="breadcrumbSymbol">AAPL</span>
+            </div>
+
+            <!-- Stock Header -->
+            <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6 mb-8">
+                <div>
+                    <div class="flex items-center gap-3 mb-2">
+                        <div class="w-12 h-12 bg-dark-600 rounded-xl flex items-center justify-center font-bold text-lg" id="stockIcon">AA</div>
+                        <div>
+                            <h1 class="text-2xl sm:text-3xl font-bold" id="stockSymbol">AAPL</h1>
+                            <p class="text-gray-400" id="stockName">Apple Inc.</p>
+                        </div>
+                        <span class="bg-primary/10 text-primary text-xs font-medium px-3 py-1 rounded-full ml-2" id="stockSector">Technology</span>
+                    </div>
+                    <div class="flex items-baseline gap-3 mt-3">
+                        <span class="text-4xl font-bold" id="stockPrice">$178.50</span>
+                        <span class="text-lg font-medium" id="stockChange">+$3.20 (+1.82%)</span>
+                    </div>
+                    <p class="text-gray-500 text-sm mt-1" id="stockTimestamp">Last updated: Market Open</p>
+                </div>
+
+                <!-- Trade Panel -->
+                <div class="bg-dark-800 border border-white/5 rounded-2xl p-5 w-full lg:w-80 flex-shrink-0">
+                    <div class="flex bg-dark-700 rounded-xl p-1 mb-4" id="tradeTypeToggle">
+                        <button data-type="buy" class="flex-1 py-2 rounded-lg text-sm font-semibold bg-gain text-white transition">Buy</button>
+                        <button data-type="sell" class="flex-1 py-2 rounded-lg text-sm font-semibold text-gray-400 transition">Sell</button>
+                    </div>
+                    <div class="space-y-3">
+                        <div>
+                            <label class="text-sm text-gray-400 mb-1 block">Shares</label>
+                            <input type="number" id="tradeShares" value="1" min="1" class="w-full bg-dark-700 border border-white/10 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-primary/50 transition">
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Market Price</span>
+                            <span id="tradePrice">$178.50</span>
+                        </div>
+                        <div class="flex justify-between text-sm font-semibold border-t border-white/5 pt-3">
+                            <span>Total</span>
+                            <span id="tradeTotal">$178.50</span>
+                        </div>
+                        <button id="tradeBtn" class="w-full bg-gain hover:bg-gain/90 text-white py-2.5 rounded-xl font-semibold transition">
+                            Place Buy Order
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Chart Section -->
+                <div class="lg:col-span-2 space-y-6">
+                    <div class="bg-dark-800 border border-white/5 rounded-2xl p-4 sm:p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h2 class="font-bold">Price Chart</h2>
+                            <div class="flex gap-2" id="detailChartRange">
+                                <button data-range="1D" class="px-3 py-1 rounded-lg text-xs font-medium bg-primary/10 text-primary">1D</button>
+                                <button data-range="1W" class="px-3 py-1 rounded-lg text-xs font-medium text-gray-400 hover:bg-white/5">1W</button>
+                                <button data-range="1M" class="px-3 py-1 rounded-lg text-xs font-medium text-gray-400 hover:bg-white/5">1M</button>
+                                <button data-range="6M" class="px-3 py-1 rounded-lg text-xs font-medium text-gray-400 hover:bg-white/5">6M</button>
+                                <button data-range="1Y" class="px-3 py-1 rounded-lg text-xs font-medium text-gray-400 hover:bg-white/5">1Y</button>
+                                <button data-range="5Y" class="px-3 py-1 rounded-lg text-xs font-medium text-gray-400 hover:bg-white/5">5Y</button>
+                            </div>
+                        </div>
+                        <div class="h-72 sm:h-80">
+                            <canvas id="detailChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- About -->
+                    <div class="bg-dark-800 border border-white/5 rounded-2xl p-4 sm:p-6">
+                        <h2 class="font-bold mb-4">About</h2>
+                        <p class="text-gray-400 text-sm leading-relaxed" id="stockAbout">
+                            Apple Inc. designs, manufactures, and markets smartphones, personal computers, tablets, wearables, and accessories worldwide. The company offers iPhone, Mac, iPad, and wearables, home, and accessories. Apple was founded in 1976 and is headquartered in Cupertino, California.
+                        </p>
+                    </div>
+
+                    <!-- News -->
+                    <div class="bg-dark-800 border border-white/5 rounded-2xl p-4 sm:p-6">
+                        <h2 class="font-bold mb-4">Latest News</h2>
+                        <div class="space-y-4" id="newsContainer"></div>
+                    </div>
+                </div>
+
+                <!-- Stats Sidebar -->
+                <div class="space-y-6">
+                    <div class="bg-dark-800 border border-white/5 rounded-2xl p-4 sm:p-6">
+                        <h2 class="font-bold mb-4">Key Statistics</h2>
+                        <div class="space-y-3" id="statsContainer"></div>
+                    </div>
+
+                    <div class="bg-dark-800 border border-white/5 rounded-2xl p-4 sm:p-6">
+                        <h2 class="font-bold mb-4">Similar Stocks</h2>
+                        <div class="space-y-3" id="similarContainer"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+    <script>
+        const stockData = {
+            AAPL: { name: 'Apple Inc.', price: 178.50, change: 1.82, sector: 'Technology', marketCap: '2.80T', pe: 28.5, eps: 6.26, div: '0.52%', high52: 199.62, low52: 124.17, avgVol: '54.2M', about: 'Apple Inc. designs, manufactures, and markets smartphones, personal computers, tablets, wearables, and accessories worldwide. The company offers iPhone, Mac, iPad, and wearables, home, and accessories.' },
+            MSFT: { name: 'Microsoft Corp.', price: 342.15, change: 2.45, sector: 'Technology', marketCap: '2.54T', pe: 32.8, eps: 10.43, div: '0.82%', high52: 366.50, low52: 245.61, avgVol: '23.4M', about: 'Microsoft Corporation develops, licenses, and supports software, services, devices, and solutions worldwide. Its Productivity and Business Processes segment offers Office, LinkedIn, and Dynamics.' },
+            GOOGL: { name: 'Alphabet Inc.', price: 132.40, change: -0.87, sector: 'Technology', marketCap: '1.65T', pe: 24.1, eps: 5.50, div: '—', high52: 153.78, low52: 101.88, avgVol: '28.7M', about: 'Alphabet Inc. offers various products and platforms in the United States, Europe, the Middle East, Africa, the Asia-Pacific, Canada, and Latin America. It operates through Google Services and Google Cloud segments.' },
+            AMZN: { name: 'Amazon.com Inc.', price: 148.60, change: 1.23, sector: 'Consumer', marketCap: '1.53T', pe: 58.2, eps: 2.55, div: '—', high52: 170.12, low52: 101.26, avgVol: '45.6M', about: 'Amazon.com, Inc. engages in the retail sale of consumer products, advertising, and subscription services through online and physical stores in North America and internationally.' },
+            NVDA: { name: 'NVIDIA Corp.', price: 520.80, change: 4.56, sector: 'Technology', marketCap: '1.28T', pe: 65.3, eps: 7.97, div: '0.04%', high52: 545.00, low52: 222.97, avgVol: '41.2M', about: 'NVIDIA Corporation provides graphics, compute, and networking solutions. The company operates through Graphics and Compute & Networking segments, serving gaming, data center, and automotive markets.' },
+            TSLA: { name: 'Tesla Inc.', price: 218.30, change: -2.34, sector: 'Consumer', marketCap: '692B', pe: 72.1, eps: 3.03, div: '—', high52: 299.29, low52: 152.37, avgVol: '89.3M', about: 'Tesla, Inc. designs, develops, manufactures, leases, and sells electric vehicles, and energy generation and storage systems. It operates through Automotive and Energy Generation and Storage segments.' },
+            META: { name: 'Meta Platforms', price: 375.20, change: 2.45, sector: 'Technology', marketCap: '962B', pe: 23.6, eps: 15.90, div: '0.42%', high52: 390.70, low52: 198.64, avgVol: '18.9M', about: 'Meta Platforms, Inc. develops products that enable people to connect and share with friends and family through mobile devices, personal computers, virtual reality headsets, and wearables worldwide.' },
+            NFLX: { name: 'Netflix Inc.', price: 448.50, change: 5.10, sector: 'Technology', marketCap: '198B', pe: 42.8, eps: 10.48, div: '—', high52: 472.36, low52: 285.33, avgVol: '6.8M', about: 'Netflix, Inc. provides entertainment services. It offers TV series, documentaries, feature films, and mobile games across various genres and languages.' },
+        };
+
+        let tradeType = 'buy';
+
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            const params = new URLSearchParams(window.location.search);
+            const symbol = params.get('symbol') || 'AAPL';
+            loadStock(symbol);
+            initTradePanel();
+            initChartRange();
+        });
+
+        function loadStock(symbol) {
+            const s = stockData[symbol] || stockData['AAPL'];
+            document.title = `${symbol} - StockVault`;
+            document.getElementById('breadcrumbSymbol').textContent = symbol;
+            document.getElementById('stockIcon').textContent = symbol.slice(0,2);
+            document.getElementById('stockSymbol').textContent = symbol;
+            document.getElementById('stockName').textContent = s.name;
+            document.getElementById('stockSector').textContent = s.sector;
+            document.getElementById('stockPrice').textContent = '$' + s.price.toFixed(2);
+
+            const isGain = s.change >= 0;
+            const changeEl = document.getElementById('stockChange');
+            const changeAmt = (s.price * s.change / 100).toFixed(2);
+            changeEl.textContent = `${isGain ? '+' : ''}$${changeAmt} (${isGain ? '+' : ''}${s.change.toFixed(2)}%)`;
+            changeEl.className = `text-lg font-medium ${isGain ? 'text-gain' : 'text-loss'}`;
+
+            document.getElementById('tradePrice').textContent = '$' + s.price.toFixed(2);
+            document.getElementById('stockAbout').textContent = s.about;
+
+            renderDetailChart(isGain);
+            renderStats(s);
+            renderNews(symbol);
+            renderSimilar(symbol);
+        }
+
+        function renderDetailChart(isGain) {
+            const ctx = document.getElementById('detailChart').getContext('2d');
+            const data = Array.from({length: 30}, (_, i) => 160 + Math.sin(i * 0.3) * 15 + Math.random() * 8);
+            const color = isGain ? '#10b981' : '#ef4444';
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: data.map((_, i) => `Day ${i+1}`),
+                    datasets: [{
+                        data,
+                        borderColor: color,
+                        backgroundColor: isGain ? 'rgba(16,185,129,0.08)' : 'rgba(239,68,68,0.08)',
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 0,
+                        pointHoverRadius: 6,
+                        pointHoverBackgroundColor: color,
+                        borderWidth: 2,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => '$' + c.parsed.y.toFixed(2) } } },
+                    scales: {
+                        x: { grid: { color: 'rgba(255,255,255,0.03)' }, ticks: { display: false } },
+                        y: { grid: { color: 'rgba(255,255,255,0.03)' }, ticks: { color: '#6b7280', font: { size: 11 }, callback: v => '$' + v.toFixed(0) } }
+                    }
+                }
+            });
+        }
+
+        function renderStats(s) {
+            const stats = [
+                { label: 'Market Cap', value: s.marketCap },
+                { label: 'P/E Ratio', value: s.pe.toFixed(1) },
+                { label: 'EPS', value: '$' + s.eps.toFixed(2) },
+                { label: 'Dividend Yield', value: s.div },
+                { label: '52-Week High', value: '$' + s.high52.toFixed(2) },
+                { label: '52-Week Low', value: '$' + s.low52.toFixed(2) },
+                { label: 'Avg Volume', value: s.avgVol },
+            ];
+            document.getElementById('statsContainer').innerHTML = stats.map(st => `
+                <div class="flex justify-between items-center py-2 border-b border-white/5 last:border-0">
+                    <span class="text-gray-400 text-sm">${st.label}</span>
+                    <span class="font-medium text-sm">${st.value}</span>
+                </div>
+            `).join('');
+        }
+
+        function renderNews(symbol) {
+            const news = [
+                { title: `${symbol} Reports Strong Q4 Earnings, Beating Expectations`, time: '2 hours ago', source: 'Reuters' },
+                { title: `Analysts Raise Price Target for ${symbol} After Product Launch`, time: '5 hours ago', source: 'Bloomberg' },
+                { title: `${symbol} Announces New Strategic Partnership in AI`, time: '1 day ago', source: 'CNBC' },
+            ];
+            document.getElementById('newsContainer').innerHTML = news.map(n => `
+                <a href="#" class="block p-3 rounded-xl hover:bg-white/[0.03] transition group">
+                    <h3 class="text-sm font-medium group-hover:text-primary transition mb-1">${n.title}</h3>
+                    <div class="flex items-center gap-2 text-xs text-gray-500">
+                        <span>${n.source}</span>
+                        <span>•</span>
+                        <span>${n.time}</span>
+                    </div>
+                </a>
+            `).join('');
+        }
+
+        function renderSimilar(symbol) {
+            const similar = Object.entries(stockData).filter(([k]) => k !== symbol).slice(0, 4);
+            document.getElementById('similarContainer').innerHTML = similar.map(([sym, s]) => {
+                const isGain = s.change >= 0;
+                return `
+                    <a href="stock-detail.html?symbol=${sym}" class="flex items-center justify-between p-2 rounded-lg hover:bg-white/[0.03] transition">
+                        <div class="flex items-center gap-2">
+                            <div class="w-8 h-8 bg-dark-600 rounded-lg flex items-center justify-center text-xs font-bold">${sym.slice(0,2)}</div>
+                            <div>
+                                <div class="text-sm font-medium">${sym}</div>
+                                <div class="text-xs text-gray-500">$${s.price.toFixed(2)}</div>
+                            </div>
+                        </div>
+                        <span class="text-xs font-medium ${isGain ? 'text-gain' : 'text-loss'}">${isGain ? '+' : ''}${s.change.toFixed(2)}%</span>
+                    </a>
+                `;
+            }).join('');
+        }
+
+        function initTradePanel() {
+            const toggle = document.getElementById('tradeTypeToggle');
+            toggle.querySelectorAll('button').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    tradeType = btn.dataset.type;
+                    toggle.querySelectorAll('button').forEach(b => {
+                        b.className = 'flex-1 py-2 rounded-lg text-sm font-semibold text-gray-400 transition';
+                    });
+                    btn.className = `flex-1 py-2 rounded-lg text-sm font-semibold transition ${tradeType === 'buy' ? 'bg-gain text-white' : 'bg-loss text-white'}`;
+                    document.getElementById('tradeBtn').textContent = `Place ${tradeType === 'buy' ? 'Buy' : 'Sell'} Order`;
+                    document.getElementById('tradeBtn').className = `w-full py-2.5 rounded-xl font-semibold transition ${tradeType === 'buy' ? 'bg-gain hover:bg-gain/90 text-white' : 'bg-loss hover:bg-loss/90 text-white'}`;
+                });
+            });
+
+            const sharesInput = document.getElementById('tradeShares');
+            sharesInput.addEventListener('input', updateTotal);
+
+            document.getElementById('tradeBtn').addEventListener('click', () => {
+                const user = JSON.parse(localStorage.getItem('stockvault_user') || 'null');
+                if (!user) {
+                    window.location.href = 'login.html';
+                    return;
+                }
+                alert(`${tradeType === 'buy' ? 'Buy' : 'Sell'} order placed for ${sharesInput.value} shares!`);
+            });
+        }
+
+        function updateTotal() {
+            const shares = parseInt(document.getElementById('tradeShares').value) || 0;
+            const price = parseFloat(document.getElementById('tradePrice').textContent.replace('$', '')) || 0;
+            document.getElementById('tradeTotal').textContent = '$' + (shares * price).toFixed(2);
+        }
+
+        function initChartRange() {
+            document.querySelectorAll('#detailChartRange button').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('#detailChartRange button').forEach(b => {
+                        b.className = 'px-3 py-1 rounded-lg text-xs font-medium text-gray-400 hover:bg-white/5';
+                    });
+                    btn.className = 'px-3 py-1 rounded-lg text-xs font-medium bg-primary/10 text-primary';
+                });
+            });
+        }
+    </script>
+</body>
+</html>
